@@ -11,11 +11,9 @@ import { Usuario } from '../usuario/entities/usuario.entity';
 
 @Injectable()
 export class MensajeService {
-
   constructor(
-
     @InjectRepository(Mensaje)
-private mensajeRepository: Repository<Mensaje>,
+    private mensajeRepository: Repository<Mensaje>,
 
     @InjectRepository(Usuario)
     private usuarioRepository: Repository<Usuario>,
@@ -24,39 +22,31 @@ private mensajeRepository: Repository<Mensaje>,
   // =========================
   // CREAR MENSAJE
   // =========================
-
   async crearMensaje(body: any) {
+    const emisor = await this.usuarioRepository.findOne({
+      where: {
+        id: body.emisorId,
+      },
+    });
 
-  const emisor =
-  await this.usuarioRepository.findOne({
-    where: {
-      id: body.emisorId,
-    },
-  });
+    const receptor = await this.usuarioRepository.findOne({
+      where: {
+        id: body.receptorId,
+      },
+    });
 
-const receptor =
-  await this.usuarioRepository.findOne({
-    where: {
-      id: body.receptorId,
-    },
-  });
+    if (!emisor || !receptor) {
+      throw new Error('Usuario no encontrado');
+    }
 
-if (!emisor || !receptor) {
-  throw new Error(
-    'Usuario no encontrado',
-  );
-}
+    const nuevoMensaje: Partial<Mensaje> = {
+      mensaje: body.mensaje,
+      emisor,
+      receptor,
+      leido: false,
+    };
 
-  const nuevoMensaje: Partial<Mensaje> = {
-  mensaje: body.mensaje,
-  emisor,
-  receptor,
-};
-
-const mensaje =
-  this.mensajeRepository.create(
-    nuevoMensaje,
-  );
+    const mensaje = this.mensajeRepository.create(nuevoMensaje);
 
     return this.mensajeRepository.save(mensaje);
   }
@@ -64,11 +54,7 @@ const mensaje =
   // =========================
   // OBTENER MENSAJES
   // =========================
-
-  async obtenerMensajesUsuario(
-    usuarioId: number,
-  ) {
-
+  async obtenerMensajesUsuario(usuarioId: number) {
     return this.mensajeRepository.find({
       where: [
         {
@@ -91,24 +77,33 @@ const mensaje =
       },
     });
   }
-  async findByDni(
-  dni: string,
-) {
 
-  const usuario =
-    await this.usuarioRepository.findOne({
+  // =========================
+  // MARCAR MENSAJES COMO LEÍDOS
+  // =========================
+  async marcarLeidos(usuarioId: number) {
+    await this.mensajeRepository.update(
+      {
+        receptor: { id: usuarioId },
+        leido: false,
+      },
+      { leido: true },
+    );
+
+    return { ok: true };
+  }
+
+  async findByDni(dni: string) {
+    const usuario = await this.usuarioRepository.findOne({
       where: {
         dni,
       },
     });
 
-  if (!usuario) {
+    if (!usuario) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
 
-    throw new NotFoundException(
-      'Usuario no encontrado',
-    );
+    return usuario;
   }
-
-  return usuario;
-}
 }

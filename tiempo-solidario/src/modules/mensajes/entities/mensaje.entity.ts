@@ -5,33 +5,25 @@ import {
   ManyToOne,
   CreateDateColumn,
 } from 'typeorm';
-
 import { Usuario } from '../../usuario/entities/usuario.entity';
 
 @Entity()
 export class Mensaje {
-
   @PrimaryGeneratedColumn()
-  id!: number;
+  id: number;
 
-  @Column({
-    type: 'text',
-  })
-  mensaje!: string;
+  @Column()
+  mensaje: string;
 
   @CreateDateColumn()
-  fecha!: Date;
+  fecha: Date;
 
-  @ManyToOne(
-    () => Usuario,
-    (usuario) => usuario.mensajesEnviados,
-  )
-  emisor!: Usuario;
+  @Column({ default: false })
+  leido: boolean;
 
-  @ManyToOne(
-    () => Usuario,
-    (usuario) => usuario.mensajesRecibidos,
-  )
-  receptor!: Usuario;
+  @ManyToOne(() => Usuario)
+  emisor: Usuario;
 
+  @ManyToOne(() => Usuario)
+  receptor: Usuario;
 }

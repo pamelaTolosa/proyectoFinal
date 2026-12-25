@@ -9,9 +9,15 @@ import { MensajeModule } from './modules/mensajes/mensaje.module';
 import { NotificacionModule } from './modules/notificaciones/notificacion.modules';
 import { AuthModule } from '../auth/auth.module';
 import { ValoracionModule } from './modules/valoraciones/valoraciones.module';
+import { ConfigModule } from '@nestjs/config';
+
 @Module({
-  imports: [
-    DatabaseModule, 
+    imports: [
+    ConfigModule.forRoot({
+  isGlobal: true,
+}),
+  
+    DatabaseModule,
     RegistroHorasModule,
     BilleteraModule,
     UsuarioModule,
